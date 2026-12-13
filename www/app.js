@@ -1,4 +1,5 @@
-/* SIKODAL Mobile v1.3.6 — aplikasi satu halaman (tanpa framework), TANPA LOGIN, dashboard berfilter
+/* SIKODAL Mobile v1.3.7 — aplikasi satu halaman (tanpa framework), TANPA LOGIN, dashboard berfilter
+ * v1.3.7: istilah tampilan "kelas" diganti "klass" (FSC)
  * v1.3.6: Segmen PSCN (MRC) per INC — tombol di samping FIIG pada halaman Nama Baku → #/mrc/{inc}
  * v1.3.5: tombol info (i) di tiap kartu dashboard, info NERONA AI di Beranda, halaman pengenalan NERONA AI
  * Rute: #/beranda  #/dasbor/{ncage|nsn|pscn|katalog}  #/cari/{tipe}  #/detail/{tipe}/{kunci}  #/nas/{ncage}/{path}
@@ -8,7 +9,7 @@
 (function () {
   'use strict';
 
-  const VERSI = '1.3.6';
+  const VERSI = '1.3.7';
   // Di dalam APK (Capacitor) file aplikasi ada di HP, jadi API dipanggil ke alamat server lengkap.
   // Di browser/PWA: alamat /sikodal-mobile/ memanggil API lewat folder api/ (pembungkus ke sikodal-web/master),
   // alamat lama /sikodal-web/mobile/ tetap memanggil ../master/.
@@ -336,7 +337,7 @@
         ['nsn', j.nsn, 'Nomor Sediaan Nasional'],
         ['pscn', j.pscn, 'Kode sementara'],
         ['katalog', j.katalog, angka(j.katalog_nsn) + ' NSN tercatat']];
-      const nb = [['nama', 'Nama Baku', j.namabaku_total != null ? j.namabaku_total : j.namabaku], ['grup', 'Grup Kelas', j.grupkelas], ['kolokial', 'Coloquial Name', j.coloquial]];
+      const nb = [['nama', 'Nama Baku', j.namabaku_total != null ? j.namabaku_total : j.namabaku], ['grup', 'Grup Klass', j.grupkelas], ['kolokial', 'Coloquial Name', j.coloquial]];
       const el = document.getElementById('stats');
       if (el) el.innerHTML = kartu.map(k => `<a class="stat" href="#/dasbor/${k[0]}" style="--warna:${TIPE[k[0]].warna}"><small>${esc(TIPE[k[0]].nama)}</small><b>${angka(k[1])}</b><span>${esc(k[2])}</span></a>`).join('') +
         `<div class="stat lebar nb-stat" style="--warna:${TIPE.namabaku.warna}"><a class="nb-judul" href="#/namabaku/nama"><small>Pencarian Nama Baku</small>${IKON.kanan}</a>
@@ -807,7 +808,7 @@
   /* ================= PENCARIAN NAMA BAKU ================= */
   function halNamaBaku(tab) {
     S.nb.tab = tab;
-    const sub = [['nama', 'Nama Baku', 'buku'], ['grup', 'Grup & Kelas', 'grup'], ['kolokial', 'Coloquial Name', 'kolok']];
+    const sub = [['nama', 'Nama Baku', 'buku'], ['grup', 'Grup & Klass', 'grup'], ['kolokial', 'Coloquial Name', 'kolok']];
     $app.innerHTML = `
       <div class="page">
         <div class="topbar"><h2>Pencarian Nama Baku</h2></div>
@@ -902,16 +903,16 @@
   function nbGrup($w) {
     const st = S.grup;
     $w.innerHTML = `
-      <form class="kotak-cari" id="fGrup">${IKON.cari}<input id="qGrup" value="${esc(st.q)}" placeholder="Kode atau judul kelas, mis. 5305 atau baut" enterkeyhint="search" autocomplete="off"></form>
-      <div class="petunjuk">Kosongkan untuk melihat semua grup (FSG). Ketuk grup untuk melihat kelasnya (FSC).</div>
+      <form class="kotak-cari" id="fGrup">${IKON.cari}<input id="qGrup" value="${esc(st.q)}" placeholder="Kode atau judul klass, mis. 5305 atau baut" enterkeyhint="search" autocomplete="off"></form>
+      <div class="petunjuk">Kosongkan untuk melihat semua grup (FSG). Ketuk grup untuk melihat klassnya (FSC).</div>
       <div class="daftar" id="gDaftar">${skel(4, 60)}</div>`;
     const $q = document.getElementById('qGrup'), $d = document.getElementById('gDaftar');
     let timer = null, nomor = 0;
     function render(j) {
-      if (!j.items.length) { $d.innerHTML = `<div class="kosong">${IKON.info}Tidak ada kelas yang cocok dengan “${esc(st.q)}”.</div>`; return; }
+      if (!j.items.length) { $d.innerHTML = `<div class="kosong">${IKON.info}Tidak ada klass yang cocok dengan “${esc(st.q)}”.</div>`; return; }
       $d.innerHTML = j.mode === 'grup'
         ? j.items.map(g => `<a class="card item" href="#/nsg/${enc(g.nsg)}"><span class="ic kode-ic">${esc(g.nsg)}</span>
-            <span class="bd"><div class="t">${esc(g.judul || 'Grup ' + g.nsg)}</div><div class="m">${angka(g.n)} kelas</div></span>${IKON.kanan.replace('<svg', '<svg class="chev"')}</a>`).join('')
+            <span class="bd"><div class="t">${esc(g.judul || 'Grup ' + g.nsg)}</div><div class="m">${angka(g.n)} klass</div></span>${IKON.kanan.replace('<svg', '<svg class="chev"')}</a>`).join('')
         : j.items.map(k => `<a class="card item" href="#/fsc/${enc(k.nsc)}"><span class="ic kode-ic">${esc(k.nsc)}</span>
             <span class="bd"><div class="t">${esc(k.judul)}</div>${k.judul_en && k.judul_en !== k.judul ? `<div class="s">${esc(k.judul_en)}</div>` : ''}
             <div class="m">Grup ${esc(k.nsg)}${k.grup ? ' · ' + esc(k.grup) : ''}</div></span>${IKON.kanan.replace('<svg', '<svg class="chev"')}</a>`).join('');
@@ -983,7 +984,7 @@
       if (S.nerona) html += `<div class="tautan" style="margin-top:-4px"><a class="chip ai" href="#/nerona" id="bTanya">${IKON.bot} Tanya NERONA tentang nama baku ini</a></div>`;
       if (d.field.length) html += '<div class="judul-seksi" style="margin-left:16px">Data INC</div>' + dlNb(d);
       if (d.kelas.length) {
-        html += `<div class="judul-seksi jhead" style="margin-left:16px">Grup & kelas (FSG/FSC)${toggleBahasa()}</div><div id="nbKelas"></div>`;
+        html += `<div class="judul-seksi jhead" style="margin-left:16px">Grup & klass (FSG/FSC)${toggleBahasa()}</div><div id="nbKelas"></div>`;
       }
       if (d.rujukan.length) {
         html += '<div class="judul-seksi" style="margin-left:16px">INC ini merujuk ke</div><div class="daftar" style="padding-top:0">' +
@@ -1000,14 +1001,14 @@
         if (!el) return;
         const lawan = k => (S.gcLang === 'en' ? k.judul : k.judul_en);
         el.innerHTML = d.kelas.map(k => {
-          const jud = Ljudul(k.judul, k.judul_en) || 'Kelas ' + k.nsc, alt = lawan(k);
+          const jud = Ljudul(k.judul, k.judul_en) || 'Klass ' + k.nsc, alt = lawan(k);
           const grp = Ljudul(k.grup, k.grup_en);
           return `
           <div class="card kelas">
             <a class="k1" href="#/fsc/${enc(k.nsc)}"><span class="kode-ic">${esc(k.nsc)}</span><span><b>${esc(jud)}</b>
               ${alt && alt !== jud ? `<small>${esc(alt)}</small>` : ''}</span>${IKON.kanan}</a>
             <a class="k2" href="#/nsg/${enc(k.nsg)}">Grup ${esc(k.nsg)}${grp ? ' · ' + esc(grp) : ''}</a>
-            ${lipat('Termasuk', Lnote(k.termasuk, k.termasuk_en))}${lipat('Tidak termasuk', Lnote(k.tidak, k.tidak_en))}${lipat('Catatan kelas', Lnote(k.catatan, k.catatan_en))}${lipat('Catatan grup', Lnote(k.catatan_grup, k.catatan_grup_en))}
+            ${lipat('Termasuk', Lnote(k.termasuk, k.termasuk_en))}${lipat('Tidak termasuk', Lnote(k.tidak, k.tidak_en))}${lipat('Catatan klass', Lnote(k.catatan, k.catatan_en))}${lipat('Catatan grup', Lnote(k.catatan_grup, k.catatan_grup_en))}
           </div>`;
         }).join('');
       }
@@ -1105,7 +1106,7 @@
     if (!fsc) { location.replace('#/namabaku/grup'); return; }
     $app.innerHTML = `
       <div class="page">
-        <div class="topbar"><button class="ikon" id="bKembali" aria-label="Kembali">${IKON.kiri}</button><h2>Kelas FSC ${esc(fsc)}</h2></div>
+        <div class="topbar"><button class="ikon" id="bKembali" aria-label="Kembali">${IKON.kiri}</button><h2>Klass FSC ${esc(fsc)}</h2></div>
         <div id="isiFsc"><div class="isi"><div class="skel" style="height:110px"></div><br>${skel(4)}</div></div>
       </div>`;
     document.getElementById('bKembali').onclick = kembali('#/namabaku/grup');
@@ -1115,7 +1116,7 @@
       const el = document.getElementById('fscDaftar');
       el.innerHTML = items.map(it => kartuItem('#/nb/' + enc(it.kunci), 'buku', it)).join('') +
         (lagi ? '<button class="btn btn-garis blok" id="bLagi">Muat lebih banyak</button>' : '') +
-        (!items.length ? `<div class="kosong">${IKON.info}Belum ada nama baku di kelas ini.</div>` : '');
+        (!items.length ? `<div class="kosong">${IKON.info}Belum ada nama baku di klass ini.</div>` : '');
       const bl = document.getElementById('bLagi');
       if (bl) bl.onclick = async () => {
         bl.disabled = true; bl.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px"></span>';
@@ -1127,11 +1128,11 @@
       const d = await api('nb_fsc', { fsc, hal: 1 });
       items = d.items; hal = d.hal; lagi = d.lagi;
       $i.innerHTML = `<div id="fscTop"></div>
-        <div class="judul-seksi" style="margin-left:16px">Nama baku di kelas ini (${angka(d.total)})</div>
+        <div class="judul-seksi" style="margin-left:16px">Nama baku di klass ini (${angka(d.total)})</div>
         <div class="daftar" id="fscDaftar" style="padding-top:0"></div>`;
       // v1.3.5: bagian judul/catatan kelas mengikuti bahasa; daftar nama baku tidak ikut dirender ulang
       function pasang() {
-        const jud = Ljudul(d.judul, d.judul_en) || 'Kelas ' + d.nsc;
+        const jud = Ljudul(d.judul, d.judul_en) || 'Klass ' + d.nsc;
         const alt = S.gcLang === 'en' ? d.judul : d.judul_en;
         const grp = Ljudul(d.grup, d.grup_en);
         const tm = Lnote(d.termasuk, d.termasuk_en), td = Lnote(d.tidak, d.tidak_en), ct = Lnote(d.catatan, d.catatan_en);
@@ -1163,12 +1164,12 @@
       function pasang() {
         const jud = Ljudul(d.judul, d.judul_en) || 'Grup ' + d.nsg;
         const cat = Lnote(d.catatan, d.catatan_en);
-        $i.innerHTML = `<div class="detail-kepala hijau"><small>FSG ${esc(d.nsg)}</small><h3>${esc(jud)}</h3><p>${d.kelas.length} kelas</p></div>
+        $i.innerHTML = `<div class="detail-kepala hijau"><small>FSG ${esc(d.nsg)}</small><h3>${esc(jud)}</h3><p>${d.kelas.length} klass</p></div>
           <div class="tautan">${toggleBahasa()}</div>
           ${cat ? `<div class="card kelas" style="padding-top:4px">${lipat('Catatan grup', cat)}</div>` : ''}
-          <div class="judul-seksi" style="margin-left:16px">Kelas (FSC)</div>
+          <div class="judul-seksi" style="margin-left:16px">Klass (FSC)</div>
           <div class="daftar" style="padding-top:0">${d.kelas.map(k => {
-            const kj = Ljudul(k.judul, k.judul_en) || 'Kelas ' + k.nsc, ka = S.gcLang === 'en' ? k.judul : k.judul_en;
+            const kj = Ljudul(k.judul, k.judul_en) || 'Klass ' + k.nsc, ka = S.gcLang === 'en' ? k.judul : k.judul_en;
             return `<a class="card item" href="#/fsc/${enc(k.nsc)}"><span class="ic kode-ic">${esc(k.nsc)}</span>
             <span class="bd"><div class="t">${esc(kj)}</div>${ka && ka !== kj ? `<div class="s">${esc(ka)}</div>` : ''}
             <div class="m">${angka(k.n)} nama baku</div></span>${IKON.kanan.replace('<svg', '<svg class="chev"')}</a>`;
@@ -1203,7 +1204,7 @@
           <div class="card nk-kartu">${neronaSingkatan()}</div>
           <div class="judul-seksi">Apa itu NERONA AI?</div>
           <div class="card nk-kartu">${neronaPenjelasan()}
-            ${r.namabaku ? `<div class="nk-angka"><div><b>${angka(r.namabaku)}</b><span>nama baku (INC) di database</span></div>${r.grupkelas ? `<div><b>${angka(r.grupkelas)}</b><span>grup &amp; kelas (FSG/FSC)</span></div>` : ''}</div>` : ''}
+            ${r.namabaku ? `<div class="nk-angka"><div><b>${angka(r.namabaku)}</b><span>nama baku (INC) di database</span></div>${r.grupkelas ? `<div><b>${angka(r.grupkelas)}</b><span>grup &amp; klass (FSG/FSC)</span></div>` : ''}</div>` : ''}
           </div>
           <div class="judul-seksi">Yang bisa dilakukan</div>
           <div class="nk-fitur">${fitur.map(f => `<div class="card"><span class="ic">${IKON[f[0]]}</span><b>${esc(f[1])}</b><small>${esc(f[2])}</small></div>`).join('')}</div>
